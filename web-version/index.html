@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muffin Clicker - Coffee Shop Simulator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Header with muffin counter -->
+        <header id="game-header">
+            <div id="muffin-counter">
+                <span id="muffin-icon">🧁</span>
+                <span id="muffin-count">0</span>
+                <span class="counter-label">Muffins</span>
+            </div>
+            <div id="muffins-per-second">
+                <span id="mps-value">0</span>
+                <span class="counter-label">per second</span>
+            </div>
+        </header>
+
+        <!-- Main game area -->
+        <main id="game-main">
+            <!-- Left panel - Muffin clicker area -->
+            <section id="clicker-area">
+                <div id="main-muffin-container">
+                    <div id="main-muffin" title="Click me!">
+                        <div class="muffin-top"></div>
+                        <div class="muffin-base"></div>
+                        <div class="muffin-face">
+                            <div class="muffin-eyes">
+                                <span class="eye left"></span>
+                                <span class="eye right"></span>
+                            </div>
+                            <div class="muffin-mouth"></div>
+                        </div>
+                    </div>
+                </div>
+                <div id="floating-muffins"></div>
+                <div id="notifications"></div>
+            </section>
+
+            <!-- Center panel - Coffee shop orders -->
+            <section id="orders-area">
+                <h2>Orders</h2>
+                <div id="orders-container">
+                    <!-- Orders will be dynamically added here -->
+                </div>
+            </section>
+
+            <!-- Right panel - Kitchen/Cooking area -->
+            <section id="kitchen-area">
+                <h2>Kitchen</h2>
+
+                <!-- Cooking equipment -->
+                <div id="equipment-container">
+                    <!-- Stove -->
+                    <div class="equipment" id="stove" data-type="cookable">
+                        <div class="equipment-icon">🍳</div>
+                        <div class="equipment-label">Stove</div>
+                        <div class="equipment-slot empty">
+                            <span class="slot-placeholder">Drop here</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                        <div class="equipment-status">Ready</div>
+                    </div>
+
+                    <!-- Pan -->
+                    <div class="equipment" id="pan" data-type="cookable">
+                        <div class="equipment-icon">🥘</div>
+                        <div class="equipment-label">Pan</div>
+                        <div class="equipment-slot empty">
+                            <span class="slot-placeholder">Drop here</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                        <div class="equipment-status">Ready</div>
+                    </div>
+
+                    <!-- Microwave -->
+                    <div class="equipment" id="microwave" data-type="heatable">
+                        <div class="equipment-icon">📦</div>
+                        <div class="equipment-label">Microwave</div>
+                        <div class="equipment-slot empty">
+                            <span class="slot-placeholder">Drop here</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                        <div class="equipment-status">Ready</div>
+                    </div>
+
+                    <!-- Espresso Machine -->
+                    <div class="equipment" id="espresso-machine" data-type="drinkable">
+                        <div class="equipment-icon">☕</div>
+                        <div class="equipment-label">Espresso</div>
+                        <div class="equipment-slot empty">
+                            <span class="slot-placeholder">Click to make</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                        <div class="equipment-status">Ready</div>
+                    </div>
+
+                    <!-- Tea Pot -->
+                    <div class="equipment" id="tea-pot" data-type="drinkable">
+                        <div class="equipment-icon">🫖</div>
+                        <div class="equipment-label">Tea Pot</div>
+                        <div class="equipment-slot empty">
+                            <span class="slot-placeholder">Click to make</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                        <div class="equipment-status">Ready</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom panel - Ingredients and Inventory -->
+        <footer id="game-footer">
+            <!-- Ingredients panel -->
+            <div id="ingredients-panel">
+                <h3>Ingredients</h3>
+                <div id="ingredients-container">
+                    <!-- Cookable items -->
+                    <div class="ingredient" data-type="cookable" data-item="pancake" data-cook-time="3000" draggable="true">
+                        <span class="ingredient-icon">🥞</span>
+                        <span class="ingredient-name">Pancake</span>
+                    </div>
+                    <div class="ingredient" data-type="cookable" data-item="eggs" data-cook-time="2500" draggable="true">
+                        <span class="ingredient-icon">🍳</span>
+                        <span class="ingredient-name">Eggs</span>
+                    </div>
+                    <div class="ingredient" data-type="cookable" data-item="bacon" data-cook-time="3500" draggable="true">
+                        <span class="ingredient-icon">🥓</span>
+                        <span class="ingredient-name">Bacon</span>
+                    </div>
+
+                    <!-- Heatable items -->
+                    <div class="ingredient" data-type="heatable" data-item="croissant" data-cook-time="2000" draggable="true">
+                        <span class="ingredient-icon">🥐</span>
+                        <span class="ingredient-name">Croissant</span>
+                    </div>
+                    <div class="ingredient" data-type="heatable" data-item="sandwich" data-cook-time="2500" draggable="true">
+                        <span class="ingredient-icon">🥪</span>
+                        <span class="ingredient-name">Sandwich</span>
+                    </div>
+
+                    <!-- Ready to serve items -->
+                    <div class="ingredient ready-to-serve" data-type="ready" data-item="muffin">
+                        <span class="ingredient-icon">🧁</span>
+                        <span class="ingredient-name">Muffin</span>
+                    </div>
+                    <div class="ingredient ready-to-serve" data-type="ready" data-item="cookie">
+                        <span class="ingredient-icon">🍪</span>
+                        <span class="ingredient-name">Cookie</span>
+                    </div>
+                    <div class="ingredient ready-to-serve" data-type="ready" data-item="donut">
+                        <span class="ingredient-icon">🍩</span>
+                        <span class="ingredient-name">Donut</span>
+                    </div>
+                    <div class="ingredient ready-to-serve" data-type="ready" data-item="cake">
+                        <span class="ingredient-icon">🍰</span>
+                        <span class="ingredient-name">Cake</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Player inventory -->
+            <div id="inventory-panel">
+                <h3>Inventory</h3>
+                <div id="inventory-slots">
+                    <div class="inventory-slot empty" data-slot="0">
+                        <span class="slot-number">1</span>
+                    </div>
+                    <div class="inventory-slot empty" data-slot="1">
+                        <span class="slot-number">2</span>
+                    </div>
+                    <div class="inventory-slot empty" data-slot="2">
+                        <span class="slot-number">3</span>
+                    </div>
+                </div>
+                <p class="inventory-hint">Right-click to remove items</p>
+            </div>
+        </footer>
+
+        <!-- Unlockables panel (initially hidden) -->
+        <aside id="unlockables-panel" class="hidden">
+            <h2>Upgrades</h2>
+            <div id="unlockables-container">
+                <div class="unlockable locked" data-unlock-at="10" data-id="auto-clicker-1">
+                    <div class="unlockable-icon">🤖</div>
+                    <div class="unlockable-info">
+                        <div class="unlockable-name">Auto Clicker</div>
+                        <div class="unlockable-desc">+1 muffin per second</div>
+                        <div class="unlockable-cost">10 muffins</div>
+                    </div>
+                </div>
+                <div class="unlockable locked" data-unlock-at="50" data-id="auto-clicker-2">
+                    <div class="unlockable-icon">🤖🤖</div>
+                    <div class="unlockable-info">
+                        <div class="unlockable-name">Double Auto Clicker</div>
+                        <div class="unlockable-desc">+2 muffins per second</div>
+                        <div class="unlockable-cost">50 muffins</div>
+                    </div>
+                </div>
+                <div class="unlockable locked" data-unlock-at="100" data-id="click-multiplier">
+                    <div class="unlockable-icon">✨</div>
+                    <div class="unlockable-info">
+                        <div class="unlockable-name">Golden Touch</div>
+                        <div class="unlockable-desc">Double click value</div>
+                        <div class="unlockable-cost">100 muffins</div>
+                    </div>
+                </div>
+                <div class="unlockable locked" data-unlock-at="250" data-id="coffee-shop">
+                    <div class="unlockable-icon">☕</div>
+                    <div class="unlockable-info">
+                        <div class="unlockable-name">Coffee Shop</div>
+                        <div class="unlockable-desc">Unlock coffee shop orders</div>
+                        <div class="unlockable-cost">250 muffins</div>
+                    </div>
+                </div>
+                <div class="unlockable locked" data-unlock-at="500" data-id="super-clicker">
+                    <div class="unlockable-icon">⚡</div>
+                    <div class="unlockable-info">
+                        <div class="unlockable-name">Super Clicker</div>
+                        <div class="unlockable-desc">+10 muffins per second</div>
+                        <div class="unlockable-cost">500 muffins</div>
+                    </div>
+                </div>
+                <div class="unlockable locked" data-unlock-at="1000" data-id="mega-multiplier">
+                    <div class="unlockable-icon">💎</div>
+                    <div class="unlockable-info">
+                        <div class="unlockable-name">Diamond Touch</div>
+                        <div class="unlockable-desc">5x click value</div>
+                        <div class="unlockable-cost">1000 muffins</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Audio elements for sound effects -->
+    <audio id="click-sound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbsGsuJkSHudDQpWMxJDt4qczSsHE4KDlxoMbQs3s/Lzpsl7/MtIJFMz1oj7nHtYlLOEFhiLPCtpBRPUZbgKu8tJdWQklXeKS1sJxbRk1TeJyusJ9fSVFQc5WsrqFjS1VPbY+nqqRnT1lNaYqhpaZrU11MZIWboaduV2FKYICVnKZyW2VIXHqQl6N1X2hGWXWLk6B4YmtEVXGGjp16ZW5CV22BipuAaHFCU2l8hZeCa3RAUmV4gZOFbnc/UWFzfpGHcXo+T11ufI2Jc3w9Tlpqeo2KdX47TVdndomJeIA6TFRkeYeJeoM5S1FheIaIe4U4Sk5ed4OHfYc3SUtcdYGFf4g2SEhacH+EgIo1R0ZYbn2DgYs0RkRWbHuBgos0RUNS" type="audio/wav">
+    </audio>
+
+    <script src="game.js"></script>
+</body>
+</html>

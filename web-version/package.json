@@ -1,0 +1,20 @@
+{
+  "name": "muffin-clicker-web",
+  "version": "1.0.0",
+  "description": "Web-based Muffin Clicker game with Coffee Shop simulation",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "serve": "node server.js"
+  },
+  "keywords": [
+    "game",
+    "clicker",
+    "incremental",
+    "idle",
+    "muffin",
+    "coffee-shop"
+  ],
+  "author": "",
+  "license": "MIT"
+}

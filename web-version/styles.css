@@ -1,0 +1,840 @@
+/* Root variables */
+:root {
+    --primary-color: #8B4513;
+    --secondary-color: #D2691E;
+    --accent-color: #FFD700;
+    --background-color: #FFF8DC;
+    --panel-bg: #FFF5E6;
+    --text-color: #4A3728;
+    --success-color: #28a745;
+    --warning-color: #ffc107;
+    --danger-color: #dc3545;
+    --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    --border-radius: 12px;
+}
+
+/* Reset and base styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #FFF8DC 0%, #FFE4B5 50%, #FFDAB9 100%);
+    min-height: 100vh;
+    color: var(--text-color);
+    overflow-x: hidden;
+}
+
+/* Game container */
+#game-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 10px;
+}
+
+/* Header */
+#game-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 40px;
+    padding: 15px 30px;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 15px;
+}
+
+#muffin-counter, #muffins-per-second {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: white;
+}
+
+#muffin-icon {
+    font-size: 2.5em;
+    animation: bounce 1s infinite;
+}
+
+#muffin-count, #mps-value {
+    font-size: 2em;
+    font-weight: bold;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.counter-label {
+    font-size: 0.9em;
+    opacity: 0.9;
+}
+
+/* Main game area */
+#game-main {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr;
+    gap: 15px;
+    flex: 1;
+    margin-bottom: 15px;
+}
+
+/* Clicker area */
+#clicker-area {
+    background: var(--panel-bg);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+#main-muffin-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+}
+
+/* Main muffin styling */
+#main-muffin {
+    width: 180px;
+    height: 180px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.1s ease;
+    user-select: none;
+}
+
+#main-muffin:hover {
+    transform: scale(1.05);
+}
+
+#main-muffin:active {
+    transform: scale(0.95);
+}
+
+#main-muffin.clicked {
+    animation: muffinPunch 0.15s ease-out;
+}
+
+.muffin-base {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 70px;
+    background: linear-gradient(135deg, #D2691E, #8B4513);
+    border-radius: 10px 10px 40px 40px;
+    box-shadow: inset 0 -10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.muffin-base::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 10px;
+    right: 10px;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+}
+
+.muffin-top {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 150px;
+    height: 100px;
+    background: linear-gradient(135deg, #FFE4B5, #DEB887);
+    border-radius: 50% 50% 30% 30%;
+    box-shadow:
+        inset 0 10px 20px rgba(255, 255, 255, 0.5),
+        inset 0 -10px 20px rgba(0, 0, 0, 0.1),
+        0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.muffin-top::before {
+    content: '';
+    position: absolute;
+    top: 15px;
+    left: 20px;
+    width: 15px;
+    height: 15px;
+    background: #8B4513;
+    border-radius: 50%;
+    box-shadow:
+        30px 5px 0 #8B4513,
+        60px -5px 0 #8B4513,
+        80px 10px 0 #8B4513,
+        15px 35px 0 #8B4513,
+        50px 30px 0 #8B4513,
+        90px 25px 0 #8B4513;
+}
+
+.muffin-face {
+    position: absolute;
+    top: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 50px;
+}
+
+.muffin-eyes {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 10px;
+}
+
+.eye {
+    width: 12px;
+    height: 12px;
+    background: #2c1810;
+    border-radius: 50%;
+    position: relative;
+}
+
+.eye::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 4px;
+    height: 4px;
+    background: white;
+    border-radius: 50%;
+}
+
+.muffin-mouth {
+    width: 20px;
+    height: 10px;
+    background: #2c1810;
+    border-radius: 0 0 20px 20px;
+    margin: 8px auto 0;
+}
+
+/* Floating muffins container */
+#floating-muffins {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.floating-muffin {
+    position: absolute;
+    font-size: 1.5em;
+    animation: floatAway 2s ease-out forwards;
+    pointer-events: none;
+}
+
+/* Notifications container */
+#notifications {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.notification {
+    position: absolute;
+    font-size: 1.5em;
+    font-weight: bold;
+    color: var(--accent-color);
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    animation: notificationFloat 1s ease-out forwards;
+    pointer-events: none;
+}
+
+/* Orders area */
+#orders-area {
+    background: var(--panel-bg);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+#orders-area h2 {
+    text-align: center;
+    margin-bottom: 15px;
+    color: var(--primary-color);
+}
+
+#orders-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    overflow-y: auto;
+    max-height: 400px;
+}
+
+.order {
+    background: white;
+    border-radius: 10px;
+    padding: 15px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: all 0.3s ease;
+    border-left: 4px solid var(--success-color);
+}
+
+.order.urgent {
+    border-left-color: var(--warning-color);
+    animation: pulse 0.5s infinite;
+}
+
+.order.critical {
+    border-left-color: var(--danger-color);
+    animation: shake 0.3s infinite;
+}
+
+.order-icon {
+    font-size: 2.5em;
+    min-width: 60px;
+    text-align: center;
+}
+
+.order-info {
+    flex: 1;
+}
+
+.order-name {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.order-timer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.timer-bar {
+    flex: 1;
+    height: 8px;
+    background: #e0e0e0;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.timer-fill {
+    height: 100%;
+    background: var(--success-color);
+    transition: width 0.1s linear, background-color 0.3s ease;
+    border-radius: 4px;
+}
+
+.timer-fill.warning {
+    background: var(--warning-color);
+}
+
+.timer-fill.critical {
+    background: var(--danger-color);
+}
+
+.timer-text {
+    font-size: 0.9em;
+    min-width: 40px;
+    text-align: right;
+}
+
+.order-reward {
+    font-size: 0.8em;
+    color: var(--success-color);
+    margin-top: 5px;
+}
+
+.order.completed {
+    animation: orderComplete 0.5s ease-out forwards;
+}
+
+.order.failed {
+    animation: orderFail 0.5s ease-out forwards;
+}
+
+/* Kitchen area */
+#kitchen-area {
+    background: var(--panel-bg);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+}
+
+#kitchen-area h2 {
+    text-align: center;
+    margin-bottom: 15px;
+    color: var(--primary-color);
+}
+
+#equipment-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.equipment {
+    background: white;
+    border-radius: 10px;
+    padding: 15px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.equipment:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.equipment.cooking {
+    background: linear-gradient(135deg, #fff5e6, #ffe4b5);
+}
+
+.equipment.ready {
+    background: linear-gradient(135deg, #e6ffe6, #b5ffb5);
+}
+
+.equipment-icon {
+    font-size: 2em;
+}
+
+.equipment-label {
+    font-weight: bold;
+    font-size: 0.9em;
+}
+
+.equipment-slot {
+    width: 60px;
+    height: 60px;
+    border: 2px dashed #ccc;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2em;
+    background: #f9f9f9;
+    transition: all 0.3s ease;
+}
+
+.equipment-slot.empty .slot-placeholder {
+    font-size: 0.4em;
+    color: #999;
+}
+
+.equipment-slot:not(.empty) .slot-placeholder {
+    display: none;
+}
+
+.equipment-slot.dragover {
+    border-color: var(--accent-color);
+    background: rgba(255, 215, 0, 0.1);
+}
+
+.equipment .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #e0e0e0;
+    border-radius: 4px;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.equipment.cooking .progress-bar {
+    opacity: 1;
+}
+
+.equipment .progress-fill {
+    height: 100%;
+    background: var(--warning-color);
+    width: 0%;
+    transition: width 0.1s linear;
+    border-radius: 4px;
+}
+
+.equipment-status {
+    font-size: 0.8em;
+    color: #666;
+}
+
+/* Footer */
+#game-footer {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 15px;
+}
+
+/* Ingredients panel */
+#ingredients-panel, #inventory-panel {
+    background: var(--panel-bg);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+}
+
+#ingredients-panel h3, #inventory-panel h3 {
+    margin-bottom: 15px;
+    color: var(--primary-color);
+}
+
+#ingredients-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.ingredient {
+    background: white;
+    border-radius: 10px;
+    padding: 10px 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: grab;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    user-select: none;
+}
+
+.ingredient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.ingredient:active {
+    cursor: grabbing;
+}
+
+.ingredient.dragging {
+    opacity: 0.5;
+    transform: scale(1.1);
+}
+
+.ingredient.ready-to-serve {
+    background: linear-gradient(135deg, #e6ffe6, #ccffcc);
+    cursor: pointer;
+}
+
+.ingredient-icon {
+    font-size: 1.5em;
+}
+
+.ingredient-name {
+    font-size: 0.9em;
+    font-weight: 500;
+}
+
+/* Inventory panel */
+#inventory-slots {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.inventory-slot {
+    width: 80px;
+    height: 80px;
+    border: 3px dashed #ccc;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5em;
+    background: white;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.inventory-slot:hover:not(.empty) {
+    transform: scale(1.05);
+    border-color: var(--danger-color);
+}
+
+.inventory-slot.empty {
+    cursor: default;
+}
+
+.inventory-slot .slot-number {
+    position: absolute;
+    top: 5px;
+    left: 10px;
+    font-size: 0.4em;
+    color: #999;
+}
+
+.inventory-slot:not(.empty) .slot-number {
+    display: none;
+}
+
+.inventory-hint {
+    text-align: center;
+    font-size: 0.8em;
+    color: #999;
+    margin-top: 10px;
+}
+
+/* Unlockables panel */
+#unlockables-panel {
+    position: fixed;
+    top: 70px;
+    right: 20px;
+    width: 280px;
+    background: var(--panel-bg);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+    transition: all 0.3s ease;
+}
+
+#unlockables-panel.hidden {
+    transform: translateX(320px);
+    opacity: 0;
+    pointer-events: none;
+}
+
+#unlockables-panel h2 {
+    text-align: center;
+    margin-bottom: 15px;
+    color: var(--primary-color);
+}
+
+#unlockables-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.unlockable {
+    background: white;
+    border-radius: 10px;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.unlockable:hover:not(.locked):not(.purchased) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.unlockable.locked {
+    opacity: 0.5;
+    cursor: not-allowed;
+    filter: grayscale(50%);
+}
+
+.unlockable.purchased {
+    background: linear-gradient(135deg, #e6ffe6, #ccffcc);
+    cursor: default;
+}
+
+.unlockable-icon {
+    font-size: 1.8em;
+    min-width: 50px;
+    text-align: center;
+}
+
+.unlockable-info {
+    flex: 1;
+}
+
+.unlockable-name {
+    font-weight: bold;
+    margin-bottom: 3px;
+}
+
+.unlockable-desc {
+    font-size: 0.85em;
+    color: #666;
+    margin-bottom: 3px;
+}
+
+.unlockable-cost {
+    font-size: 0.85em;
+    color: var(--primary-color);
+    font-weight: 500;
+}
+
+.unlockable.purchased .unlockable-cost {
+    color: var(--success-color);
+}
+
+.unlockable.purchased .unlockable-cost::before {
+    content: '✓ ';
+}
+
+/* Animations */
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+@keyframes muffinPunch {
+    0% { transform: scale(1); }
+    50% { transform: scale(0.85); }
+    100% { transform: scale(1); }
+}
+
+@keyframes floatAway {
+    0% {
+        opacity: 1;
+        transform: translateY(0) rotate(0deg);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-150px) rotate(360deg);
+    }
+}
+
+@keyframes notificationFloat {
+    0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    50% {
+        opacity: 1;
+        transform: translateY(-30px) scale(1.2);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-60px) scale(0.8);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); }
+    50% { box-shadow: 0 2px 15px rgba(255, 193, 7, 0.5); }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+@keyframes orderComplete {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.1); background: #d4edda; }
+    100% { opacity: 0; transform: scale(0.8); }
+}
+
+@keyframes orderFail {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 1; transform: scale(0.9); background: #f8d7da; }
+    100% { opacity: 0; transform: translateX(-100px); }
+}
+
+@keyframes unlockReveal {
+    0% { opacity: 0; transform: translateX(50px); }
+    100% { opacity: 1; transform: translateX(0); }
+}
+
+/* Coffee shop locked state */
+#orders-area.locked, #kitchen-area.locked, #ingredients-panel.locked {
+    opacity: 0.3;
+    pointer-events: none;
+    position: relative;
+}
+
+#orders-area.locked::after, #kitchen-area.locked::after, #ingredients-panel.locked::after {
+    content: '🔒 Unlock Coffee Shop (250 muffins)';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 15px 25px;
+    border-radius: 10px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+/* Responsive design */
+@media (max-width: 1200px) {
+    #game-main {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    #clicker-area {
+        grid-column: 1 / -1;
+    }
+
+    #unlockables-panel {
+        position: static;
+        width: 100%;
+        max-height: none;
+        margin-bottom: 15px;
+    }
+}
+
+@media (max-width: 768px) {
+    #game-main {
+        grid-template-columns: 1fr;
+    }
+
+    #game-footer {
+        grid-template-columns: 1fr;
+    }
+
+    #game-header {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    #main-muffin {
+        width: 150px;
+        height: 150px;
+    }
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--secondary-color);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-color);
+}
