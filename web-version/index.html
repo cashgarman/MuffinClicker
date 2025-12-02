@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <title>Muffin Clicker - Coffee Shop Simulator</title>
     <link rel="stylesheet" href="styles.css">
 </head>
@@ -19,7 +21,70 @@
                 <span id="mps-value">0</span>
                 <span class="counter-label">per second</span>
             </div>
+            <!-- Upgrades toggle button -->
+            <button id="upgrades-toggle" class="toggle-btn hidden" title="Toggle Upgrades">
+                <span class="toggle-icon">⬆️</span>
+                <span class="toggle-text">Upgrades</span>
+            </button>
         </header>
+
+        <!-- Collapsible Unlockables panel -->
+        <aside id="unlockables-panel" class="hidden collapsed">
+            <div id="unlockables-header">
+                <h2>Upgrades</h2>
+                <button id="collapse-upgrades" class="collapse-btn" title="Collapse">✕</button>
+            </div>
+            <div id="unlockables-container">
+                <div class="unlockable locked" data-unlock-at="10" data-id="auto-clicker-1">
+                    <div class="unlockable-icon">🤖</div>
+                    <div class="unlockable-info">
+                        <div class="unlockable-name">Auto Clicker</div>
+                        <div class="unlockable-desc">+1 muffin per second</div>
+                        <div class="unlockable-cost">10 muffins</div>
+                    </div>
+                </div>
+                <div class="unlockable locked" data-unlock-at="50" data-id="auto-clicker-2">
+                    <div class="unlockable-icon">🤖🤖</div>
+                    <div class="unlockable-info">
+                        <div class="unlockable-name">Double Auto Clicker</div>
+                        <div class="unlockable-desc">+2 muffins per second</div>
+                        <div class="unlockable-cost">50 muffins</div>
+                    </div>
+                </div>
+                <div class="unlockable locked" data-unlock-at="100" data-id="click-multiplier">
+                    <div class="unlockable-icon">✨</div>
+                    <div class="unlockable-info">
+                        <div class="unlockable-name">Golden Touch</div>
+                        <div class="unlockable-desc">Double click value</div>
+                        <div class="unlockable-cost">100 muffins</div>
+                    </div>
+                </div>
+                <div class="unlockable locked" data-unlock-at="250" data-id="coffee-shop">
+                    <div class="unlockable-icon">☕</div>
+                    <div class="unlockable-info">
+                        <div class="unlockable-name">Coffee Shop</div>
+                        <div class="unlockable-desc">Unlock coffee shop orders</div>
+                        <div class="unlockable-cost">250 muffins</div>
+                    </div>
+                </div>
+                <div class="unlockable locked" data-unlock-at="500" data-id="super-clicker">
+                    <div class="unlockable-icon">⚡</div>
+                    <div class="unlockable-info">
+                        <div class="unlockable-name">Super Clicker</div>
+                        <div class="unlockable-desc">+10 muffins per second</div>
+                        <div class="unlockable-cost">500 muffins</div>
+                    </div>
+                </div>
+                <div class="unlockable locked" data-unlock-at="1000" data-id="mega-multiplier">
+                    <div class="unlockable-icon">💎</div>
+                    <div class="unlockable-info">
+                        <div class="unlockable-name">Diamond Touch</div>
+                        <div class="unlockable-desc">5x click value</div>
+                        <div class="unlockable-cost">1000 muffins</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
 
         <!-- Main game area -->
         <main id="game-main">
@@ -53,8 +118,6 @@
             <!-- Right panel - Kitchen/Cooking area -->
             <section id="kitchen-area">
                 <h2>Kitchen</h2>
-
-                <!-- Cooking equipment -->
                 <div id="equipment-container">
                     <!-- Stove -->
                     <div class="equipment" id="stove" data-type="cookable">
@@ -188,70 +251,13 @@
                         <span class="slot-number">3</span>
                     </div>
                 </div>
-                <p class="inventory-hint">Right-click to remove items</p>
+                <p class="inventory-hint">Tap to remove items</p>
             </div>
         </footer>
-
-        <!-- Unlockables panel (initially hidden) -->
-        <aside id="unlockables-panel" class="hidden">
-            <h2>Upgrades</h2>
-            <div id="unlockables-container">
-                <div class="unlockable locked" data-unlock-at="10" data-id="auto-clicker-1">
-                    <div class="unlockable-icon">🤖</div>
-                    <div class="unlockable-info">
-                        <div class="unlockable-name">Auto Clicker</div>
-                        <div class="unlockable-desc">+1 muffin per second</div>
-                        <div class="unlockable-cost">10 muffins</div>
-                    </div>
-                </div>
-                <div class="unlockable locked" data-unlock-at="50" data-id="auto-clicker-2">
-                    <div class="unlockable-icon">🤖🤖</div>
-                    <div class="unlockable-info">
-                        <div class="unlockable-name">Double Auto Clicker</div>
-                        <div class="unlockable-desc">+2 muffins per second</div>
-                        <div class="unlockable-cost">50 muffins</div>
-                    </div>
-                </div>
-                <div class="unlockable locked" data-unlock-at="100" data-id="click-multiplier">
-                    <div class="unlockable-icon">✨</div>
-                    <div class="unlockable-info">
-                        <div class="unlockable-name">Golden Touch</div>
-                        <div class="unlockable-desc">Double click value</div>
-                        <div class="unlockable-cost">100 muffins</div>
-                    </div>
-                </div>
-                <div class="unlockable locked" data-unlock-at="250" data-id="coffee-shop">
-                    <div class="unlockable-icon">☕</div>
-                    <div class="unlockable-info">
-                        <div class="unlockable-name">Coffee Shop</div>
-                        <div class="unlockable-desc">Unlock coffee shop orders</div>
-                        <div class="unlockable-cost">250 muffins</div>
-                    </div>
-                </div>
-                <div class="unlockable locked" data-unlock-at="500" data-id="super-clicker">
-                    <div class="unlockable-icon">⚡</div>
-                    <div class="unlockable-info">
-                        <div class="unlockable-name">Super Clicker</div>
-                        <div class="unlockable-desc">+10 muffins per second</div>
-                        <div class="unlockable-cost">500 muffins</div>
-                    </div>
-                </div>
-                <div class="unlockable locked" data-unlock-at="1000" data-id="mega-multiplier">
-                    <div class="unlockable-icon">💎</div>
-                    <div class="unlockable-info">
-                        <div class="unlockable-name">Diamond Touch</div>
-                        <div class="unlockable-desc">5x click value</div>
-                        <div class="unlockable-cost">1000 muffins</div>
-                    </div>
-                </div>
-            </div>
-        </aside>
     </div>
 
-    <!-- Audio elements for sound effects -->
-    <audio id="click-sound" preload="auto">
-        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbsGsuJkSHudDQpWMxJDt4qczSsHE4KDlxoMbQs3s/Lzpsl7/MtIJFMz1oj7nHtYlLOEFhiLPCtpBRPUZbgKu8tJdWQklXeKS1sJxbRk1TeJyusJ9fSVFQc5WsrqFjS1VPbY+nqqRnT1lNaYqhpaZrU11MZIWboaduV2FKYICVnKZyW2VIXHqQl6N1X2hGWXWLk6B4YmtEVXGGjp16ZW5CV22BipuAaHFCU2l8hZeCa3RAUmV4gZOFbnc/UWFzfpGHcXo+T11ufI2Jc3w9Tlpqeo2KdX47TVdndomJeIA6TFRkeYeJeoM5S1FheIaIe4U4Sk5ed4OHfYc3SUtcdYGFf4g2SEhacH+EgIo1R0ZYbn2DgYs0RkRWbHuBgos0RUNS" type="audio/wav">
-    </audio>
+    <!-- Save indicator -->
+    <div id="save-indicator" class="hidden">Saved!</div>
 
     <script src="game.js"></script>
 </body>

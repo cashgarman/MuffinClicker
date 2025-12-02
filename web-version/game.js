@@ -1,6 +1,7 @@
 /**
  * Muffin Clicker - Coffee Shop Simulator
  * A web-based incremental clicker game with coffee shop management
+ * Features: Auto-save on every state change, collapsible upgrades, mobile-friendly
  */
 
 // ============================================
@@ -20,7 +21,9 @@ const GameState = {
     orderInterval: null,
     autoClickerInterval: null,
     gameLoopInterval: null,
-    lastSaveTime: Date.now()
+    lastSaveTime: Date.now(),
+    upgradesPanelOpen: false,
+    saveTimeout: null
 };
 
 // ============================================
@@ -73,7 +76,10 @@ const DOM = {
     unlockablesPanel: document.getElementById('unlockables-panel'),
     unlockables: document.querySelectorAll('.unlockable'),
     equipment: document.querySelectorAll('.equipment'),
-    ingredients: document.querySelectorAll('.ingredient')
+    ingredients: document.querySelectorAll('.ingredient'),
+    upgradesToggle: document.getElementById('upgrades-toggle'),
+    collapseUpgrades: document.getElementById('collapse-upgrades'),
+    saveIndicator: document.getElementById('save-indicator')
 };
 
 // ============================================
@@ -98,6 +104,116 @@ function getRandomProduct() {
 }
 
 // ============================================
+// PERSISTENCE - ENHANCED AUTO-SAVE
+// ============================================
+function saveGame(showIndicator = false) {
+    const saveData = {
+        muffins: GameState.muffins,
+        totalMuffinsEarned: GameState.totalMuffinsEarned,
+        muffinsPerClick: GameState.muffinsPerClick,
+        muffinsPerSecond: GameState.muffinsPerSecond,
+        clickMultiplier: GameState.clickMultiplier,
+        coffeeShopUnlocked: GameState.coffeeShopUnlocked,
+        purchasedUpgrades: Array.from(GameState.purchasedUpgrades),
+        inventory: GameState.inventory,
+        savedAt: Date.now()
+    };
+
+    try {
+        localStorage.setItem('muffinClickerSave', JSON.stringify(saveData));
+        GameState.lastSaveTime = Date.now();
+
+        if (showIndicator && DOM.saveIndicator) {
+            showSaveIndicator();
+        }
+    } catch (e) {
+        console.error('Failed to save game:', e);
+    }
+}
+
+// Debounced save - saves after 500ms of no changes
+function debouncedSave() {
+    if (GameState.saveTimeout) {
+        clearTimeout(GameState.saveTimeout);
+    }
+    GameState.saveTimeout = setTimeout(() => {
+        saveGame(false);
+    }, 500);
+}
+
+// Immediate save for important actions
+function immediateSave() {
+    if (GameState.saveTimeout) {
+        clearTimeout(GameState.saveTimeout);
+    }
+    saveGame(true);
+}
+
+function showSaveIndicator() {
+    if (!DOM.saveIndicator) return;
+
+    DOM.saveIndicator.classList.remove('hidden');
+    setTimeout(() => {
+        DOM.saveIndicator.classList.add('hidden');
+    }, 1500);
+}
+
+function loadGame() {
+    const saveData = localStorage.getItem('muffinClickerSave');
+
+    if (saveData) {
+        try {
+            const data = JSON.parse(saveData);
+
+            GameState.muffins = data.muffins || 0;
+            GameState.totalMuffinsEarned = data.totalMuffinsEarned || 0;
+            GameState.muffinsPerClick = data.muffinsPerClick || 1;
+            GameState.muffinsPerSecond = data.muffinsPerSecond || 0;
+            GameState.clickMultiplier = data.clickMultiplier || 1;
+            GameState.coffeeShopUnlocked = data.coffeeShopUnlocked || false;
+            GameState.purchasedUpgrades = new Set(data.purchasedUpgrades || []);
+            GameState.inventory = data.inventory || [null, null, null];
+
+            // Restore purchased upgrades visual state
+            GameState.purchasedUpgrades.forEach(upgradeId => {
+                const unlockable = document.querySelector(`[data-id="${upgradeId}"]`);
+                if (unlockable) {
+                    unlockable.classList.remove('locked');
+                    unlockable.classList.add('purchased');
+                }
+            });
+
+            // Restore coffee shop if unlocked
+            if (GameState.coffeeShopUnlocked) {
+                unlockCoffeeShop();
+            }
+
+            // Calculate offline earnings
+            if (data.savedAt && GameState.muffinsPerSecond > 0) {
+                const offlineTime = (Date.now() - data.savedAt) / 1000; // seconds
+                const maxOfflineTime = 3600; // 1 hour max
+                const effectiveTime = Math.min(offlineTime, maxOfflineTime);
+                const offlineEarnings = Math.floor(effectiveTime * GameState.muffinsPerSecond * 0.5); // 50% efficiency
+
+                if (offlineEarnings > 0) {
+                    GameState.muffins += offlineEarnings;
+                    GameState.totalMuffinsEarned += offlineEarnings;
+                    console.log(`Welcome back! You earned ${offlineEarnings} muffins while away.`);
+                }
+            }
+
+            updateMuffinDisplay();
+            updateInventoryDisplay();
+            checkUnlockables();
+
+            console.log('Game loaded!');
+        } catch (e) {
+            console.error('Failed to load save:', e);
+        }
+    }
+}
+
+// ============================================
 // MUFFIN CLICKER MECHANICS
 // ============================================
 function clickMuffin() {
@@ -116,6 +232,9 @@ function clickMuffin() {
 
     // Check unlockables
     checkUnlockables();
+
+    // Debounced save (don't save on every click, but save soon after)
+    debouncedSave();
 }
 
 function addMuffins(amount) {
@@ -128,6 +247,7 @@ function spendMuffins(amount) {
     if (GameState.muffins >= amount) {
         GameState.muffins -= amount;
         updateMuffinDisplay();
+        immediateSave(); // Save immediately when spending
         return true;
     }
     return false;
@@ -157,15 +277,11 @@ function spawnFloatingMuffin() {
 
     // Random starting position near the main muffin
     const container = DOM.floatingMuffins.getBoundingClientRect();
-    const startX = container.width / 2 + randomRange(-50, 50);
+    const startX = container.width / 2 + randomRange(-30, 30);
     const startY = container.height / 2;
 
     muffin.style.left = `${startX}px`;
     muffin.style.top = `${startY}px`;
-
-    // Random horizontal drift
-    const drift = randomRange(-100, 100);
-    muffin.style.setProperty('--drift', `${drift}px`);
 
     DOM.floatingMuffins.appendChild(muffin);
 
@@ -185,8 +301,8 @@ function showNotification(text, targetElement) {
     const targetRect = targetElement.getBoundingClientRect();
     const containerRect = DOM.notifications.getBoundingClientRect();
 
-    const x = targetRect.left - containerRect.left + targetRect.width / 2 + randomRange(-30, 30);
-    const y = targetRect.top - containerRect.top + randomRange(-20, 20);
+    const x = targetRect.left - containerRect.left + targetRect.width / 2 + randomRange(-20, 20);
+    const y = targetRect.top - containerRect.top + randomRange(-10, 10);
 
     notification.style.left = `${x}px`;
     notification.style.top = `${y}px`;
@@ -195,6 +311,30 @@ function showNotification(text, targetElement) {
 
     // Remove after animation
     setTimeout(() => notification.remove(), 1000);
+}
+
+// ============================================
+// UPGRADES PANEL - COLLAPSIBLE
+// ============================================
+function toggleUpgradesPanel() {
+    GameState.upgradesPanelOpen = !GameState.upgradesPanelOpen;
+
+    if (GameState.upgradesPanelOpen) {
+        DOM.unlockablesPanel.classList.remove('collapsed');
+    } else {
+        DOM.unlockablesPanel.classList.add('collapsed');
+    }
+}
+
+function openUpgradesPanel() {
+    GameState.upgradesPanelOpen = true;
+    DOM.unlockablesPanel.classList.remove('hidden');
+    DOM.unlockablesPanel.classList.remove('collapsed');
+}
+
+function closeUpgradesPanel() {
+    GameState.upgradesPanelOpen = false;
+    DOM.unlockablesPanel.classList.add('collapsed');
 }
 
 // ============================================
@@ -213,9 +353,15 @@ function checkUnlockables() {
         }
     });
 
-    // Show unlockables panel if there are any visible unlocks
+    // Show upgrades toggle button if there are any visible unlocks
     if (anyNewUnlock || GameState.totalMuffinsEarned >= 10) {
         DOM.unlockablesPanel.classList.remove('hidden');
+        DOM.upgradesToggle.classList.remove('hidden');
+
+        // Auto-open panel on first unlock
+        if (anyNewUnlock && !GameState.upgradesPanelOpen) {
+            openUpgradesPanel();
+        }
     }
 }
 
@@ -245,6 +391,9 @@ function purchaseUpgrade(unlockable) {
     if (id === 'coffee-shop') {
         unlockCoffeeShop();
     }
+
+    // Save immediately after purchase
+    immediateSave();
 }
 
 function applyUpgrade(id) {
@@ -281,6 +430,9 @@ function unlockCoffeeShop() {
 
     // Start generating orders
     startOrderGeneration();
+
+    // Save state
+    immediateSave();
 }
 
 function startOrderGeneration() {
@@ -414,6 +566,9 @@ function deliverOrder(order) {
 
     // Show notification
     showNotification(`+${totalReward}`, DOM.ordersContainer);
+
+    // Save after delivering order
+    immediateSave();
 }
 
 function failOrder(order, index) {
@@ -480,7 +635,7 @@ function finishCooking(equipmentId) {
     equipmentElement.classList.add('ready');
 
     const statusElement = equipmentElement.querySelector('.equipment-status');
-    statusElement.textContent = 'Ready! Click to collect';
+    statusElement.textContent = 'Ready! Tap to collect';
 }
 
 function collectFromEquipment(equipmentId) {
@@ -510,6 +665,9 @@ function collectFromEquipment(equipmentId) {
 
     // Reset equipment
     resetEquipment(equipmentId);
+
+    // Save after collecting
+    debouncedSave();
 }
 
 function resetEquipment(equipmentId) {
@@ -528,7 +686,7 @@ function resetEquipment(equipmentId) {
 
     const slot = equipmentElement.querySelector('.equipment-slot');
     slot.classList.add('empty');
-    slot.innerHTML = `<span class="slot-placeholder">${equipment.type === 'drinkable' ? 'Click to make' : 'Drop here'}</span>`;
+    slot.innerHTML = `<span class="slot-placeholder">${equipment.type === 'drinkable' ? 'Tap to make' : 'Drop here'}</span>`;
 
     const progressFill = equipmentElement.querySelector('.progress-fill');
     progressFill.style.width = '0%';
@@ -548,7 +706,7 @@ function updateInventoryDisplay() {
             const product = Products[item];
             slot.classList.remove('empty');
             slot.innerHTML = product.icon;
-            slot.title = `${product.name} (Right-click to remove)`;
+            slot.title = `${product.name} (Tap to remove)`;
         } else {
             slot.classList.add('empty');
             slot.innerHTML = `<span class="slot-number">${index + 1}</span>`;
@@ -561,6 +719,7 @@ function removeFromInventory(slotIndex) {
     if (GameState.inventory[slotIndex] !== null) {
         GameState.inventory[slotIndex] = null;
         updateInventoryDisplay();
+        debouncedSave();
     }
 }
 
@@ -569,15 +728,17 @@ function addToInventoryDirectly(itemKey) {
     if (emptySlot !== -1) {
         GameState.inventory[emptySlot] = itemKey;
         updateInventoryDisplay();
+        debouncedSave();
         return true;
     }
     return false;
 }
 
 // ============================================
-// DRAG AND DROP
+// DRAG AND DROP + TOUCH SUPPORT
 // ============================================
 let draggedItem = null;
+let touchStartElement = null;
 
 function handleDragStart(e) {
     draggedItem = {
@@ -633,6 +794,39 @@ function handleDrop(e) {
     draggedItem = null;
 }
 
+// Touch support for mobile drag-and-drop
+function handleTouchStart(e) {
+    touchStartElement = this;
+    draggedItem = {
+        type: this.dataset.type,
+        item: this.dataset.item,
+        cookTime: parseInt(this.dataset.cookTime) || 2000
+    };
+    this.classList.add('dragging');
+}
+
+function handleTouchEnd(e) {
+    if (touchStartElement) {
+        touchStartElement.classList.remove('dragging');
+    }
+
+    if (!draggedItem) return;
+
+    // Find equipment under touch point
+    const touch = e.changedTouches[0];
+    const elementUnderTouch = document.elementFromPoint(touch.clientX, touch.clientY);
+
+    if (elementUnderTouch) {
+        const equipment = elementUnderTouch.closest('.equipment');
+        if (equipment && equipment.dataset.type === draggedItem.type) {
+            startCooking(equipment.id, draggedItem.item);
+        }
+    }
+
+    draggedItem = null;
+    touchStartElement = null;
+}
+
 // ============================================
 // GAME LOOP
 // ============================================
@@ -647,82 +841,9 @@ function gameLoop() {
         updateOrders();
     }
 
-    // Auto-save every 30 seconds
+    // Periodic save (every 30 seconds as backup)
     if (Date.now() - GameState.lastSaveTime > 30000) {
-        saveGame();
-    }
-}
-
-// ============================================
-// SAVE/LOAD SYSTEM
-// ============================================
-function saveGame() {
-    const saveData = {
-        muffins: GameState.muffins,
-        totalMuffinsEarned: GameState.totalMuffinsEarned,
-        muffinsPerClick: GameState.muffinsPerClick,
-        muffinsPerSecond: GameState.muffinsPerSecond,
-        clickMultiplier: GameState.clickMultiplier,
-        coffeeShopUnlocked: GameState.coffeeShopUnlocked,
-        purchasedUpgrades: Array.from(GameState.purchasedUpgrades),
-        savedAt: Date.now()
-    };
-
-    localStorage.setItem('muffinClickerSave', JSON.stringify(saveData));
-    GameState.lastSaveTime = Date.now();
-    console.log('Game saved!');
-}
-
-function loadGame() {
-    const saveData = localStorage.getItem('muffinClickerSave');
-
-    if (saveData) {
-        try {
-            const data = JSON.parse(saveData);
-
-            GameState.muffins = data.muffins || 0;
-            GameState.totalMuffinsEarned = data.totalMuffinsEarned || 0;
-            GameState.muffinsPerClick = data.muffinsPerClick || 1;
-            GameState.muffinsPerSecond = data.muffinsPerSecond || 0;
-            GameState.clickMultiplier = data.clickMultiplier || 1;
-            GameState.coffeeShopUnlocked = data.coffeeShopUnlocked || false;
-            GameState.purchasedUpgrades = new Set(data.purchasedUpgrades || []);
-
-            // Restore purchased upgrades visual state
-            GameState.purchasedUpgrades.forEach(upgradeId => {
-                const unlockable = document.querySelector(`[data-id="${upgradeId}"]`);
-                if (unlockable) {
-                    unlockable.classList.remove('locked');
-                    unlockable.classList.add('purchased');
-                }
-            });
-
-            // Restore coffee shop if unlocked
-            if (GameState.coffeeShopUnlocked) {
-                unlockCoffeeShop();
-            }
-
-            // Calculate offline earnings
-            if (data.savedAt && GameState.muffinsPerSecond > 0) {
-                const offlineTime = (Date.now() - data.savedAt) / 1000; // seconds
-                const maxOfflineTime = 3600; // 1 hour max
-                const effectiveTime = Math.min(offlineTime, maxOfflineTime);
-                const offlineEarnings = Math.floor(effectiveTime * GameState.muffinsPerSecond * 0.5); // 50% efficiency
-
-                if (offlineEarnings > 0) {
-                    GameState.muffins += offlineEarnings;
-                    GameState.totalMuffinsEarned += offlineEarnings;
-                    console.log(`Welcome back! You earned ${offlineEarnings} muffins while away.`);
-                }
-            }
-
-            updateMuffinDisplay();
-            checkUnlockables();
-
-            console.log('Game loaded!');
-        } catch (e) {
-            console.error('Failed to load save:', e);
-        }
+        saveGame(false);
     }
 }
 
@@ -733,28 +854,49 @@ function initEventListeners() {
     // Main muffin click
     DOM.mainMuffin.addEventListener('click', clickMuffin);
 
+    // Touch support for muffin
+    DOM.mainMuffin.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        clickMuffin();
+    }, { passive: false });
+
     // Prevent context menu on game elements
     document.getElementById('game-container').addEventListener('contextmenu', e => e.preventDefault());
+
+    // Upgrades panel toggle
+    if (DOM.upgradesToggle) {
+        DOM.upgradesToggle.addEventListener('click', toggleUpgradesPanel);
+    }
+
+    // Close upgrades panel
+    if (DOM.collapseUpgrades) {
+        DOM.collapseUpgrades.addEventListener('click', closeUpgradesPanel);
+    }
+
+    // Close panel when clicking backdrop
+    DOM.unlockablesPanel.addEventListener('click', (e) => {
+        if (e.target === DOM.unlockablesPanel) {
+            closeUpgradesPanel();
+        }
+    });
 
     // Unlockables
     DOM.unlockables.forEach(unlockable => {
         unlockable.addEventListener('click', () => purchaseUpgrade(unlockable));
     });
 
-    // Inventory slots - right click to remove
+    // Inventory slots - click to remove (works for both mouse and touch)
     DOM.inventorySlots.forEach((slot, index) => {
         slot.addEventListener('click', () => {
-            // Left click on filled slot - could be used for direct delivery
-        });
-        slot.addEventListener('contextmenu', (e) => {
-            e.preventDefault();
-            removeFromInventory(index);
+            if (!slot.classList.contains('empty')) {
+                removeFromInventory(index);
+            }
         });
     });
 
     // Equipment
     DOM.equipment.forEach(equipment => {
-        // Click to collect or start (for drink machines)
+        // Click/tap to collect or start (for drink machines)
         equipment.addEventListener('click', () => {
             collectFromEquipment(equipment.id);
         });
@@ -778,6 +920,10 @@ function initEventListeners() {
             // Draggable items
             ingredient.addEventListener('dragstart', handleDragStart);
             ingredient.addEventListener('dragend', handleDragEnd);
+
+            // Touch support
+            ingredient.addEventListener('touchstart', handleTouchStart, { passive: true });
+            ingredient.addEventListener('touchend', handleTouchEnd);
         }
     });
 
@@ -805,12 +951,40 @@ function initEventListeners() {
         // S to save
         if (e.key === 's' && (e.ctrlKey || e.metaKey)) {
             e.preventDefault();
-            saveGame();
+            immediateSave();
+        }
+
+        // U to toggle upgrades
+        if (e.key === 'u' || e.key === 'U') {
+            if (!DOM.unlockablesPanel.classList.contains('hidden')) {
+                toggleUpgradesPanel();
+            }
+        }
+
+        // Escape to close upgrades panel
+        if (e.key === 'Escape') {
+            if (GameState.upgradesPanelOpen) {
+                closeUpgradesPanel();
+            }
         }
     });
 
     // Save on page unload
-    window.addEventListener('beforeunload', saveGame);
+    window.addEventListener('beforeunload', () => saveGame(false));
+
+    // Save on visibility change (when user switches tabs or minimizes)
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+            saveGame(false);
+        }
+    });
+
+    // Prevent pull-to-refresh on mobile
+    document.body.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 1) {
+            e.preventDefault();
+        }
+    }, { passive: false });
 }
 
 // ============================================
